@@ -1,0 +1,115 @@
+ /* Style personnalisé pour l'application avec un thème vert */
+        :root {
+            --primary-color: #198754; /* Vert Bootstrap Success */
+            --primary-color-dark: #146c43;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .navbar {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .navbar {
+           background-color: #2a7a2a;
+        }
+
+        .navbar-brand, .nav-link {
+           color: white !important;
+        }
+
+        .main-header {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://placehold.co/1920x400/198754/FFFFFF?text=Port+de+Toamasina') no-repeat center center;
+            background-size: cover;
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            border-radius: 0 0 15px 15px;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            border: none;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+            transition: transform 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-card .card-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-card .icon {
+            font-size: 3rem;
+            color: #e9ecef;
+        }
+
+        .kpi-card {
+            position: relative;
+            padding: 15px;
+         }
+
+        .kpi-card .icon {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2.5rem;
+            opacity: 0.2;
+        }
+
+        .section-title {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 0.5rem;
+        }
+
+        .content-section {
+            display: none; /* Caché par défaut, géré par JS */
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,.075);
+            margin-bottom: 2rem;
+        }
+
+        .content-section.active {
+            display: block; /* Affiché quand la classe 'active' est ajoutée */
+        }
+                         .content-section {
+    display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-title {
+            margin-bottom: 1.5rem;
+        }
+        
+        #incident-form .form-label {
+            font-weight: 500;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-color-dark);
+            border-color: var(--primary-color-dark);
+        }
+
+        .nav-link.active {
+            font-weight: bold;
+        }

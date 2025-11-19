@@ -1,0 +1,368 @@
+<?php require 'db.php'; ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gestion des Incidents HSE - SMMC Port de Toamasina</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-seedling"></i> HSE SMMC</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Tableau de Bord</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="declaration"><i class="fas fa-file-signature"></i> Déclarer / Modifier</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="liste"><i class="fas fa-list-ul"></i> Liste des Incidents</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="logs"><i class="fas fa-clipboard-list"></i> Logs</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="main-header py-4 text-center bg-white shadow-sm mb-4">
+        <div class="container">
+            <h1 class="display-4">Plateforme de Gestion des Incidents HSE</h1>
+            <p class="lead">Société de Manutention des Marchandises Conventionnelles - Port de Toamasina</p>
+        </div>
+    </header>
+
+    <main class="container my-4">
+        <!-- Dashboard -->
+        <section id="dashboard" class="content-section active">
+            <h2 class="section-title">Tableau de Bord</h2>
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card kpi-card">
+                        <div class="card-body">
+                            <h5 class="card-title" id="total-incidents">0</h5>
+                            <p class="card-text">Incidents Déclarés</p>
+                            <i class="fas fa-exclamation-triangle icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card kpi-card border-warning">
+                        <div class="card-body">
+                            <h5 class="card-title" id="in-progress-incidents">0</h5>
+                            <p class="card-text">En Cours de Traitement</p>
+                            <i class="fas fa-tasks icon"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card kpi-card border-success">
+                        <div class="card-body">
+                            <h5 class="card-title" id="closed-incidents">0</h5>
+                            <p class="card-text">Incidents Clos</p>
+                            <i class="fas fa-check-circle icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button id="download-report" class="btn btn-success mb-4">
+                <i class="fas fa-file-pdf"></i> Télécharger Rapport PDF
+            </button>
+            <!-- Graphiques peuvent être ajoutés ici -->
+        </section>
+
+        <!-- Declaration -->
+        <section id="declaration" class="content-section">
+            <h2 class="section-title" id="form-title">Déclarer un Nouvel Incident</h2>
+            <div id="form-feedback" class="alert d-none" role="alert"></div>
+            <form id="incident-form">
+                <input type="hidden" id="incident-id-hidden" />
+                <div class="mb-3">
+                    <label for="incident-date" class="form-label">Date et Heure de l'incident</label>
+                    <input type="datetime-local" class="form-control" id="incident-date" required />
+                </div>
+                <div class="mb-3">
+                    <label for="incident-location" class="form-label">Lieu de l'incident</label>
+                    <input type="text" class="form-control" id="incident-location" placeholder="Ex: Quai 3, Entrepôt B..." required />
+                </div>
+                <div class="mb-3">
+                    <label for="incident-type" class="form-label">Type d'incident</label>
+                    <select class="form-select" id="incident-type" required>
+                        <option selected disabled value="">Choisir...</option>
+                        <option>Accident de travail</option>
+                        <option>Presqu'accident</option>
+                        <option>Incident environnemental</option>
+                        <option>Dommage matériel</option>
+                        <option>Comportement à risque</option>
+                        <option>Autre</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="incident-severity" class="form-label">Sévérité</label>
+                    <select class="form-select" id="incident-severity" required>
+                        <option selected disabled value="">Choisir...</option>
+                        <option>Faible</option>
+                        <option>Moyenne</option>
+                        <option>Élevée</option>
+                        <option>Critique</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="incident-description" class="form-label">Description</label>
+                    <textarea class="form-control" id="incident-description" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="reporter-name" class="form-label">Nom du déclarant</label>
+                    <input type="text" class="form-control" id="reporter-name" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Envoyer</button>
+                <button type="button" id="reset-form" class="btn btn-secondary">Annuler</button>
+            </form>
+        </section>
+
+        <!-- Liste des incidents -->
+        <section id="liste" class="content-section">
+            <h2 class="section-title">Liste des Incidents</h2>
+            <table class="table table-striped" id="incidents-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Lieu</th>
+                        <th>Sévérité</th>
+                        <th>Déclarant</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Logs -->
+        <section id="logs" class="content-section">
+            <h2 class="section-title">Logs des Actions</h2>
+            <table class="table table-sm table-bordered" id="logs-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Action</th>
+                        <th>ID Incident</th>
+                        <th>Utilisateur</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // Navigation simple entre sections
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const section = e.target.getAttribute('data-section');
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(nav => nav.classList.remove('active'));
+            e.target.classList.add('active');
+            if(section === 'liste') fetchIncidents();
+            if(section === 'logs') fetchLogs();
+        });
+    });
+
+    // Variables globales
+    let incidents = [];
+    let incidentIdToDelete = null;
+
+    // Fetch incidents
+    async function fetchIncidents() {
+        const res = await fetch('incident_actions.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'fetch' })
+        });
+        const data = await res.json();
+        if(data.success){
+            incidents = data.incidents;
+            renderIncidentsTable();
+            updateDashboard();
+        }
+    }
+
+    // Fetch logs
+    async function fetchLogs() {
+        const res = await fetch('incident_actions.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'fetch_logs' })
+        });
+        const data = await res.json();
+        if(data.success){
+            renderLogsTable(data.logs);
+        }
+    }
+
+    // Render incidents in table
+    function renderIncidentsTable() {
+        const tbody = document.querySelector('#incidents-table tbody');
+        tbody.innerHTML = '';
+        incidents.forEach(inc => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${inc.incident_id}</td>
+                <td>${new Date(inc.date_incident).toLocaleString()}</td>
+                <td>${inc.type_incident}</td>
+                <td>${inc.location}</td>
+                <td>${inc.severity}</td>
+                <td>${inc.reporter}</td>
+                <td>${inc.status}</td>
+                <td>
+                    <button class="btn btn-sm btn-primary edit-btn" data-id="${inc.incident_id}"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-sm btn-danger delete-btn" data-id="${inc.incident_id}"><i class="fas fa-trash"></i></button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Add event listeners to edit/delete buttons
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const id = e.currentTarget.getAttribute('data-id');
+                loadIncidentIntoForm(id);
+                document.querySelector('.nav-link[data-section="declaration"]').click();
+            });
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', async e => {
+                const id = e.currentTarget.getAttribute('data-id');
+                if(confirm('Confirmer la suppression de cet incident ?')) {
+                    await deleteIncident(id);
+                }
+            });
+        });
+    }
+
+    // Render logs in table
+    function renderLogsTable(logs) {
+        const tbody = document.querySelector('#logs-table tbody');
+        tbody.innerHTML = '';
+        logs.forEach(log => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${new Date(log.created_at).toLocaleString()}</td>
+                <td>${log.action}</td>
+                <td>${log.incident_id}</td>
+                <td>${log.user}</td>
+                <td>${log.description}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Load incident data into form for editing
+    function loadIncidentIntoForm(id) {
+        const incident = incidents.find(i => i.incident_id === id);
+        if (!incident) return;
+        document.getElementById('incident-id-hidden').value = incident.incident_id;
+        document.getElementById('incident-date').value = incident.date_incident.replace(' ', 'T');
+        document.getElementById('incident-location').value = incident.location;
+        document.getElementById('incident-type').value = incident.type_incident;
+        document.getElementById('incident-severity').value = incident.severity;
+        document.getElementById('incident-description').value = incident.description;
+        document.getElementById('reporter-name').value = incident.reporter;
+        document.getElementById('form-title').textContent = 'Modifier l\'Incident';
+    }
+
+    // Reset form to empty for new declaration
+    function resetForm() {
+        document.getElementById('incident-id-hidden').value = '';
+        document.getElementById('incident-form').reset();
+        document.getElementById('form-title').textContent = 'Déclarer un Nouvel Incident';
+        document.getElementById('form-feedback').classList.add('d-none');
+    }
+
+    // Show feedback message
+    function showFeedback(message, type='success') {
+        const feedback = document.getElementById('form-feedback');
+        feedback.textContent = message;
+        feedback.className = 'alert alert-' + type;
+        feedback.classList.remove('d-none');
+        setTimeout(() => feedback.classList.add('d-none'), 5000);
+    }
+
+    // Add or update incident
+    document.getElementById('incident-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('incident-id-hidden').value;
+        const incidentData = {
+            date: document.getElementById('incident-date').value,
+            location: document.getElementById('incident-location').value,
+            type: document.getElementById('incident-type').value,
+            severity: document.getElementById('incident-severity').value,
+            description: document.getElementById('incident-description').value,
+            reporter: document.getElementById('reporter-name').value,
+        };
+        let action = id ? 'update' : 'add';
+        if(id) incidentData.incident_id = id;
+        const res = await fetch('incident_actions.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action, ...incidentData})
+        });
+        const data = await res.json();
+        showFeedback(data.message, data.success ? 'success' : 'danger');
+        if(data.success){
+            resetForm();
+            fetchIncidents();
+            document.querySelector('.nav-link[data-section="liste"]').click();
+        }
+    });
+
+    // Reset form on click cancel
+    document.getElementById('reset-form').addEventListener('click', e => {
+        resetForm();
+    });
+
+    // Delete incident
+    async function deleteIncident(id) {
+        const res = await fetch('incident_actions.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action:'delete', incident_id: id})
+        });
+        const data = await res.json();
+        showFeedback(data.message, data.success ? 'warning' : 'danger');
+        if(data.success){
+            fetchIncidents();
+        }
+    }
+
+    // Update dashboard KPIs
+    function updateDashboard() {
+        const total = incidents.length;
+        const inProgress = incidents.filter(i => i.status === 'En cours').length;
+        const closed = incidents.filter(i => i.status === 'Clos').length;
+        document.getElementById('total-incidents').textContent = total;
+        document.getElementById('in-progress-incidents').textContent = inProgress;
+        document.getElementById('closed-incidents').textContent = closed;
+    }
+
+    // Download PDF report button
+    document.getElementById('download-report').addEventListener('click', () => {
+        window.open('generate_report.php', '_blank');
+    });
+
+    // Initial fetch
+    fetchIncidents();
+
+    </script>
+</body>
+</html>
